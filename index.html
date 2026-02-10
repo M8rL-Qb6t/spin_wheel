@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>One Spin Fortune Wheel</title>
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #0c0c1d 0%, #000000 100%);
+            position: relative;
+            padding: 0;
+        }
+
+        /* BACKGROUND EFFECTS */
+        .bg-glow {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.15) 0%, transparent 60%);
+            animation: glowPulse 4s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes glowPulse {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            position: absolute;
+            top: 10vh;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .title {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #FFD700, #FF6B00, #FF0000, #00FF00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 1px;
+        }
+
+        /* WHEEL CONTAINER */
+        .wheel-container {
+            position: relative;
+            width: 85vw;
+            height: 85vw;
+            max-width: 340px;
+            max-height: 340px;
+            margin: 5vh auto;
+        }
+
+        /* OUTER RING */
+        .outer-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0deg 90deg,
+                rgba(255, 215, 0, 0.2) 90deg 180deg,
+                transparent 180deg 270deg,
+                rgba(255, 215, 0, 0.2) 270deg 360deg
+            );
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 
+                0 0 40px rgba(255, 215, 0, 0.2),
+                inset 0 0 30px rgba(0, 0, 0, 0.8);
+            animation: ringRotate 20s linear infinite;
+        }
+
+        @keyframes ringRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* MIDDLE RING */
+        .middle-ring {
+            position: absolute;
+            width: 95%;
+            height: 95%;
+            top: 2.5%;
+            left: 2.5%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+            border: 3px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 
+                inset 0 0 40px rgba(0, 0, 0, 0.9),
+                0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        /* THE WHEEL */
+        .wheel {
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            top: 5%;
+            left: 5%;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 
+                inset 0 0 50px rgba(0, 0, 0, 0.9),
+                0 0 30px rgba(0, 0, 0, 0.8);
+            transition: transform 0.1s linear;
+            z-index: 2;
+        }
+
+        /* WHEEL SEGMENTS */
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .segment-content {
+            transform: rotate(45deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 25%;
+            margin-left: 25%;
+        }
+
+        .segment-icon {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+        }
+
+        .segment-text {
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* WHEEL CENTER */
+        .wheel-center {
+            position: absolute;
+            width: 20%;
+            height: 20%;
+            top: 40%;
+            left: 40%;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #FFD700 0%, #FF6B00 100%);
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.8),
+                inset 0 0 15px rgba(255, 255, 255, 0.3);
+            border: 4px solid #000;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #000;
+            font-size: 1.2rem;
+        }
+
+        /* POINTER */
+        .pointer-container {
+            position: absolute;
+            top: -8%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            z-index: 10;
+        }
+
+        .pointer {
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-top: 50px solid #FF0000;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+            position: relative;
+        }
+
+        .pointer::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -15px;
+            width: 30px;
+            height: 30px;
+            background: #FF0000;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.9);
+        }
+
+        /* SPIN BUTTON */
+        .spin-section {
+            position: absolute;
+            bottom: 15vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .spin-btn {
+            width: 80%;
+            max-width: 280px;
+            height: 80px;
+            background: linear-gradient(145deg, #FF0000, #FF6B00, #FFD700);
+            border: none;
+            border-radius: 40px;
+            color: #000;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 
+                0 10px 30px rgba(255, 107, 0, 0.6),
+                0 0 40px rgba(255, 215, 0, 0.4),
+                inset 0 2px 2px rgba(255, 255, 255, 0.4);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .spin-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s;
+        }
+
+        .spin-btn:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 5px 20px rgba(255, 107, 0, 0.4),
+                0 0 30px rgba(255, 215, 0, 0.3),
+                inset 0 2px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .spin-btn:active::before {
+            left: 100%;
+        }
+
+        .spin-btn:disabled {
+            background: linear-gradient(145deg, #444, #222);
+            color: #666;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .spin-btn:disabled::before {
+            display: none;
+        }
+
+        .spin-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        /* RESULT OVERLAY */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, #1a1a2e, #0f0f1a);
+            width: 85%;
+            max-width: 320px;
+            padding: 40px 30px;
+            border-radius: 25px;
+            text-align: center;
+            border: 3px solid;
+            box-shadow: 
+                0 0 60px currentColor,
+                inset 0 0 40px rgba(0, 0, 0, 0.7);
+            transform: scale(0.8);
+            animation: resultAppear 0.5s ease forwards 0.3s;
+        }
+
+        @keyframes resultAppear {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-card.win {
+            border-color: #00FF00;
+            color: #00FF00;
+        }
+
+        .result-card.lose {
+            border-color: #FF0000;
+            color: #FF0000;
+        }
+
+        .result-icon {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px currentColor);
+            animation: iconFloat 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes iconFloat {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-10px) scale(1.05); }
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid currentColor;
+            color: inherit;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .close-btn:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.95);
+        }
+
+        /* ONE SPIN INDICATOR */
+        .one-spin-badge {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            z-index: 5;
+        }
+
+        /* SPIN COUNTER */
+        .spin-counter {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #FFD700;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        /* SPINNING ANIMATION */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(3600deg); }
+        }
+
+        .spinning {
+            animation: spin 4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+        }
+
+        /* PULSE ANIMATION */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* VIBRATION EFFECT */
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .vibrate {
+            animation: vibrate 0.1s linear 3;
+        }
+
+        /* DESKTOP WARNING */
+        @media (min-width: 768px) {
+            body::before {
+                content: '🔴 MOBILE DEVICE ONLY 🔴\AThis experience is designed exclusively for mobile devices.\APlease open on your smartphone.';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: #000;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                text-align: center;
+                white-space: pre-wrap;
+                padding: 20px;
+                z-index: 9999;
+                font-weight: bold;
+            }
+        }
+
+        /* LANDSCAPE ADJUSTMENTS */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .container {
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 10px;
+            }
+            
+            .header {
+                position: static;
+                width: 40%;
+                margin-right: 20px;
+            }
+            
+            .wheel-container {
+                width: 60vh;
+                height: 60vh;
+                margin: 0;
+            }
+            
+            .spin-section {
+                position: static;
+                width: 40%;
+                margin-left: 20px;
+            }
+            
+            .one-spin-badge, .spin-counter {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                font-size: 0.9rem;
+                padding: 8px 15px;
+            }
+            
+            .spin-counter {
+                top: 10px;
+                left: 10px;
+                right: auto;
+            }
+        }
+
+        /* SMALL PHONES */
+        @media (max-width: 350px) and (max-height: 650px) {
+            .wheel-container {
+                width: 90vw;
+                height: 90vw;
+            }
+            
+            .spin-btn {
+                height: 70px;
+                font-size: 1.5rem;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* RETINA DISPLAYS */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .segment-text {
+                -webkit-font-smoothing: subpixel-antialiased;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow"></div>
+    <div class="stars" id="stars"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- One Spin Badge -->
+        <div class="one-spin-badge pulse">
+            ⚠️ ONE SPIN ONLY
+        </div>
+        
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">ONE SPIN WHEEL</h1>
+            <p class="subtitle">Win or Lose - One Chance Only</p>
+        </div>
+        
+        <!-- Wheel -->
+        <div class="wheel-container">
+            <div class="outer-ring"></div>
+            <div class="middle-ring"></div>
+            <div class="wheel" id="wheel">
+                <!-- Segments will be generated here -->
+            </div>
+            <div class="wheel-center">SPIN</div>
+            <div class="pointer-container">
+                <div class="pointer"></div>
+            </div>
+        </div>
+        
+        <!-- Spin Button -->
+        <div class="spin-section">
+            <button class="spin-btn" id="spinBtn">
+                ONE SPIN
+            </button>
+            <p class="spin-text">Tap for your single chance to win</p>
+        </div>
+        
+        <!-- Spin Counter -->
+        <div class="spin-counter">
+            SPINS: <span id="spinCount">0</span>/1
+        </div>
+    </div>
+    
+    <!-- Result Overlay -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-card" id="resultCard">
+            <div class="result-icon" id="resultIcon">🎰</div>
+            <h2 class="result-title" id="resultTitle">RESULT</h2>
+            <p class="result-message" id="resultMessage">Your fate is revealed</p>
+            <button class="close-btn" id="closeBtn">CONTINUE</button>
+        </div>
+    </div>
+    
+    <!-- Audio Elements -->
+    <audio id="spinSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="winSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="loseSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="clickSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="finalSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-explosion-2759.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // DOM Elements
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultOverlay = document.getElementById('resultOverlay');
+        const resultCard = document.getElementById('resultCard');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const closeBtn = document.getElementById('closeBtn');
+        const spinCountEl = document.getElementById('spinCount');
+        const starsContainer = document.getElementById('stars');
+        
+        // Audio Elements
+        const spinSound = document.getElementById('spinSound');
+        const winSound = document.getElementById('winSound');
+        const loseSound = document.getElementById('loseSound');
+        const clickSound = document.getElementById('clickSound');
+        const finalSound = document.getElementById('finalSound');
+        
+        // Game State
+        let hasSpun = false;
+        let spinUsed = false;
+        let winPositions = [];
+        
+        // Configuration
+        const TOTAL_SEGMENTS = 16;
+        const WIN_SEGMENTS = 3; // ~18.75% win chance
+        const LOSE_SEGMENTS = 13; // ~81.25% lose chance
+        
+        // Icons and Colors
+        const WIN_CONFIG = {
+            color: '#00FF00',
+            darkColor: '#009900',
+            icons: ['🏆', '💰', '🎯', '⭐', '👑'],
+            textColor: '#003300'
+        };
+        
+        const LOSE_CONFIG = {
+            color: '#FF0000',
+            darkColor: '#990000',
+            icons: ['💀', '💔', '❌', '😭', '☠️'],
+            textColor: '#330000'
+        };
+        
+        // Initialize stars background
+        function createStars() {
+            const starCount = 50;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Random position
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Random size
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Random animation delay
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Create wheel segments
+        function createWheel() {
+            wheel.innerHTML = '';
+            const segmentAngle = 360 / TOTAL_SEGMENTS;
+            
+            // Determine win positions (3 random positions)
+            winPositions = [];
+            while (winPositions.length < WIN_SEGMENTS) {
+                const pos = Math.floor(Math.random() * TOTAL_SEGMENTS);
+                if (!winPositions.includes(pos)) winPositions.push(pos);
+            }
+            
+            // Create segments
+            for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+                const isWin = winPositions.includes(i);
+                const config = isWin ? WIN_CONFIG : LOSE_CONFIG;
+                
+                const segment = document.createElement('div');
+                segment.className = 'segment';
+                
+                // Set gradient background
+                segment.style.background = `linear-gradient(to bottom right, ${config.color}, ${config.darkColor})`;
+                segment.style.transform = `rotate(${i * segmentAngle}deg)`;
+                
+                // Create content
+                const content = document.createElement('div');
+                content.className = 'segment-content';
+                
+                // Icon
+                const icon = document.createElement('div');
+                icon.className = 'segment-icon';
+                icon.textContent = isWin 
+                    ? WIN_CONFIG.icons[Math.floor(Math.random() * WIN_CONFIG.icons.length)]
+                    : LOSE_CONFIG.icons[Math.floor(Math.random() * LOSE_CONFIG.icons.length)];
+                
+                // Text
+                const text = document.createElement('div');
+                text.className = 'segment-text';
+                text.textContent = isWin ? 'WIN' : 'LOSE';
+                text.style.color = config.textColor;
+                
+                content.appendChild(icon);
+                content.appendChild(text);
+                segment.appendChild(content);
+                wheel.appendChild(segment);
+            }
+        }
+        
+        // Play sound with error handling
+        function playSound(audioElement) {
+            if (audioElement) {
+                audioElement.currentTime = 0;
+                audioElement.volume = 0.7;
+                audioElement.play().catch(e => {
+                    console.log("Audio play failed:", e.name);
+                    // Silently fail for autoplay restrictions
+                });
+            }
+        }
+        
+        // Show result overlay
+        function showResult(isWin) {
+            if (isWin) {
+                resultCard.className = 'result-card win';
+                resultIcon.textContent = WIN_CONFIG.icons[Math.floor(Math.random() * WIN_CONFIG.icons.length)];
+                resultTitle.textContent = 'YOU WIN!';
+                resultMessage.textContent = 'Congratulations! You beat the odds on your single spin!';
+                playSound(winSound);
+                
+                // Haptic feedback for win
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100, 50, 200]);
+                }
+            } else {
+                resultCard.className = 'result-card lose';
+                resultIcon.textContent = LOSE_CONFIG.icons[Math.floor(Math.random() * LOSE_CONFIG.icons.length)];
+                resultTitle.textContent = 'YOU LOSE';
+                resultMessage.textContent = 'Better luck next time! Remember, only one spin per device.';
+                playSound(loseSound);
+                
+                // Haptic feedback for lose
+                if (navigator.vibrate) {
+                    navigator.vibrate([200]);
+                }
+            }
+            
+            // Play final sound effect
+            setTimeout(() => playSound(finalSound), 500);
+            
+            // Show overlay with animation
+            setTimeout(() => {
+                resultOverlay.classList.add('show');
+            }, 1000);
+        }
+        
+        // Handle the spin
+        function performSpin() {
+            if (hasSpun) return;
+            
+            hasSpun = true;
+            spinUsed = true;
+            spinBtn.disabled = true;
+            spinCountEl.textContent = '1';
+            
+            // Play click and spin sounds
+            playSound(clickSound);
+            setTimeout(() => playSound(spinSound), 200);
+            
+            // Calculate result (weighted towards lose)
+            const isWin = Math.random() < 0.1875; // 18.75% chance
+            
+            // Calculate target rotation
+            const segmentAngle = 360 / TOTAL_SEGMENTS;
+            let targetSegment;
+            
+            if (isWin) {
+                // Target a random win segment
+                targetSegment = winPositions[Math.floor(Math.random() * WIN_SEGMENTS)];
+            } else {
+                // Target a random lose segment (excluding win positions)
+                const losePositions = Array.from({length: TOTAL_SEGMENTS}, (_, i) => i)
+                    .filter(pos => !winPositions.includes(pos));
+                targetSegment = losePositions[Math.floor(Math.random() * losePositions.length)];
+            }
+            
+            // Calculate final rotation (6 full rotations + offset)
+            const extraRotations = 6;
+            const finalRotation = (extraRotations * 360) + (360 - (targetSegment * segmentAngle)) + (segmentAngle / 2);
+            
+            // Apply spin animation
+            wheel.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.2, 1)';
+            wheel.style.transform = `rotate(${finalRotation}deg)`;
+            
+            // Add visual spinning class
+            wheel.classList.add('spinning');
+            
+            // Wait for animation to complete
+            setTimeout(() => {
+                wheel.classList.remove('spinning');
+                
+                // Show result
+                showResult(isWin);
+                
+                // Reset wheel for visual consistency
+                setTimeout(() => {
+                    wheel.style.transition = 'none';
+                    const currentRotation = finalRotation % 360;
+                    wheel.style.transform = `rotate(${currentRotation}deg)`;
+                }, 100);
+                
+            }, 4000);
+        }
+        
+        // Close result overlay
+        function closeResult() {
+            resultOverlay.classList.remove('show');
+            
+            // Add vibration effect to button
+            spinBtn.classList.add('vibrate');
+            setTimeout(() => spinBtn.classList.remove('vibrate'), 300);
+            
+            // Disable the button permanently
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'SPIN USED';
+            spinBtn.style.background = 'linear-gradient(145deg, #222, #111)';
+            spinBtn.style.color = '#666';
+        }
+        
+        // Initialize the game
+        function initGame() {
+            createStars();
+            createWheel();
+            
+            // Set up event listeners
+            spinBtn.addEventListener('click', performSpin);
+            closeBtn.addEventListener('click', closeResult);
+            
+            // Touch feedback for button
+            spinBtn.addEventListener('touchstart', function() {
+                if (!hasSpun) {
+                    this.style.transform = 'scale(0.95)';
+                }
+            });
+            
+            spinBtn.addEventListener('touchend', function() {
+                if (!hasSpun) {
+                    this.style.transform = 'scale(1)';
+                }
+            });
+            
+            // Prevent context menu on mobile
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // Handle orientation on mobile
+            function handleOrientation() {
+                if (window.orientation !== undefined) {
+                    if (Math.abs(window.orientation) === 90) {
+                        // Landscape
+                        document.body.classList.add('landscape');
+                    } else {
+                        // Portrait
+                        document.body.classList.remove('landscape');
+                    }
+                }
+            }
+            
+            // Initial orientation check
+            handleOrientation();
+            
+            // Listen for orientation changes
+            window.addEventListener('orientationchange', handleOrientation);
+            
+            // Lock to portrait on mobile if possible
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {
+                    // Silently fail if lock not supported
+                });
+            }
+            
+            // Check if already spun (persistence)
+            const spunBefore = localStorage.getItem('fortuneWheelSpun');
+            if (spunBefore === 'true') {
+                hasSpun = true;
+                spinUsed = true;
+                spinBtn.disabled = true;
+                spinBtn.textContent = 'SPIN USED';
+                spinBtn.style.background = 'linear-gradient(145deg, #222, #111)';
+                spinBtn.style.color = '#666';
+                spinCountEl.textContent = '1';
+            }
+        }
+        
+        // Save spin state when spun
+        function saveSpinState() {
+            localStorage.setItem('fortuneWheelSpun', 'true');
+        }
+        
+        // Override spin function to save state
+        const originalPerformSpin = performSpin;
+        performSpin = function() {
+            originalPerformSpin();
+            saveSpinState();
+        };
+        
+        // Start the game when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Page hidden, pause any ongoing animations if needed
+            } else {
+                // Page visible again
+            }
+        });
+        
+        // Prevent zoom on mobile
+        document.addEventListener('touchmove', function(e) {
+            if (e.scale !== 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
